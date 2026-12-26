@@ -1,0 +1,76 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Kebijakan privasi: Dapin Marlena</title>
+<link rel="icon" href="favicon.png">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div class="wrap">
+  <header class="top"><img src="icon.png" alt=""><a href="./">Dapin Marlena</a></header>
+
+  <h1 style="font-size:32px;font-weight:800;margin:8px 0 4px">Kebijakan privasi</h1>
+  <p class="muted">Berlaku sejak 26 Desember 2026</p>
+
+  <p>Dapin Marlena ("aplikasi") adalah aplikasi Android untuk mencatat uang yang Anda pinjamkan kepada orang lain. Kebijakan ini menjelaskan data apa yang diproses aplikasi, di mana data disimpan, dan bagaimana Anda menghapusnya.</p>
+
+  <h2>Ringkasnya</h2>
+  <ul>
+    <li>Kami tidak punya server. Kami tidak mengumpulkan, menerima, atau melihat data Anda.</li>
+    <li>Data tersimpan di HP Anda, dan bila Anda menyalakan backup, di folder aplikasi pribadi di Google Drive Anda sendiri.</li>
+    <li>Tidak ada iklan, analitik, atau pelacak.</li>
+  </ul>
+
+  <h2>Data yang Anda masukkan</h2>
+  <p>Aplikasi menyimpan apa yang Anda catat sendiri:</p>
+  <ul>
+    <li>Nama peminjam, nominal pinjaman, jadwal cicilan, pembayaran, dan catatan.</li>
+    <li>Nomor telepon dan dokumen identitas peminjam (jenis, nomor, dan foto) bila Anda mengisinya.</li>
+    <li>Foto bukti pembayaran yang Anda pilih dari galeri.</li>
+  </ul>
+  <p>Data ini disimpan di penyimpanan internal aplikasi di HP Anda. Aplikasi hanya membaca foto yang Anda pilih sendiri, tidak memindai galeri.</p>
+
+  <h2>Data Google</h2>
+  <p>Fitur backup bersifat opsional. Bila Anda masuk dengan akun Google, aplikasi:</p>
+  <ul>
+    <li>Membaca alamat email, nama, dan foto profil akun Anda, hanya untuk menampilkan akun mana yang terhubung di layar Backup.</li>
+    <li>Meminta izin Google Drive dengan cakupan <code>https://www.googleapis.com/auth/drive.appdata</code>. Cakupan ini hanya memberi akses ke folder data aplikasi yang tersembunyi di Drive Anda. Aplikasi tidak dapat melihat, membaca, atau mengubah file Drive Anda yang lain.</li>
+    <li>Menulis file cadangan (<code>dapin-backup.json</code> dan foto bukti/identitas) ke folder tersebut, dan membacanya kembali saat Anda memulihkan data.</li>
+  </ul>
+  <p>Data Google hanya dipakai untuk menyediakan fitur backup dan pulihkan bagi Anda. Data tidak dikirim ke pihak lain, tidak dipakai untuk iklan, dan tidak dipakai untuk melatih model AI. Penggunaan data yang diterima dari Google API mematuhi <a href="https://developers.google.com/terms/api-services-user-data-policy">Google API Services User Data Policy</a>, termasuk persyaratan Limited Use.</p>
+
+  <h2>Berbagi data</h2>
+  <p>Aplikasi tidak membagikan data Anda. Saat Anda menekan Ingatkan, Telepon, atau WhatsApp, aplikasi membuka aplikasi telepon atau WhatsApp di HP Anda dengan nomor dan pesan yang terlihat oleh Anda sebelum dikirim. Pengiriman sepenuhnya Anda yang memutuskan.</p>
+
+  <h2>Menghapus data</h2>
+  <ul>
+    <li><b>Di HP:</b> hapus catatan dari aplikasi, atau copot aplikasi untuk menghapus semuanya.</li>
+    <li><b>Di Google Drive:</b> buka drive.google.com, Setelan, Kelola aplikasi, cari Dapin Marlena, lalu pilih Hapus data aplikasi tersembunyi.</li>
+    <li><b>Mencabut izin Google:</b> buka myaccount.google.com/permissions lalu hapus akses Dapin Marlena.</li>
+  </ul>
+
+  <h2>Keamanan</h2>
+  <p>Koneksi ke Google Drive memakai HTTPS. Data di HP dilindungi oleh keamanan perangkat Anda; kami menyarankan memakai kunci layar karena aplikasi menyimpan data identitas.</p>
+
+  <h2>Anak-anak</h2>
+  <p>Aplikasi tidak ditujukan untuk anak di bawah 13 tahun.</p>
+
+  <h2>Perubahan</h2>
+  <p>Bila kebijakan ini berubah, versi terbaru akan dipasang di halaman ini dengan tanggal berlaku yang baru.</p>
+
+  <h2>Kontak</h2>
+  <p>Pertanyaan tentang privasi dapat diajukan lewat <a href="https://github.com/Pageone-set/dapin-marlena/issues">halaman issue GitHub</a>.</p>
+
+  <hr style="border:0;border-top:1px solid var(--line);margin:40px 0 8px">
+  <h2 id="en">Privacy policy (English summary)</h2>
+  <p>Dapin Marlena has no servers and collects no data. Records you enter (loans, payments, borrower phone numbers, ID documents, payment proof photos) stay on your device. If you enable backup, the app uses the <code>drive.appdata</code> scope to store a backup only in its private, hidden app-data folder in your own Google Drive; it cannot access any other Drive files. Your Google account email, name and profile photo are read only to show which account is connected. Google user data is used solely to provide backup and restore, is never shared, sold, used for ads or for training AI models, and its use complies with the Google API Services User Data Policy, including the Limited Use requirements. Delete data by removing records or uninstalling the app, and remove the Drive backup in Drive Settings, Manage apps, Delete hidden app data. Contact: GitHub issues on the project page.</p>
+
+  <footer>
+    <a href="./">Beranda</a>
+    <a href="https://github.com/Pageone-set/dapin-marlena/issues">Hubungi kami</a>
+  </footer>
+</div>
+</body>
+</html>
