@@ -1,6 +1,6 @@
 # Dapin Marlena — catatan dana pinjam
 
-Aplikasi React Native (Expo SDK 58, Expo Router, TypeScript) untuk mencatat **piutang** (uang yang saya pinjamkan) dan **utang** (uang yang saya pinjam), cicilan, jatuh tempo, dengan backup ke **Google Drive**. APK dibuild otomatis oleh **GitHub Actions** setiap push.
+Aplikasi React Native (Expo SDK 58, Expo Router, TypeScript) untuk mencatat **piutang** (uang yang saya pinjamkan), cicilan mingguan, jatuh tempo, dengan backup ke **Google Drive**. APK dibuild otomatis oleh **GitHub Actions** setiap push.
 
 ```
 .
@@ -19,10 +19,10 @@ Aplikasi React Native (Expo SDK 58, Expo Router, TypeScript) untuk mencatat **pi
 
 ## Fitur
 
-- Beranda: saldo bersih, total piutang/utang, filter, pencarian, daftar terurut (terlambat → jatuh tempo → berjalan).
+- Beranda: piutang berjalan, uang masuk minggu ini, nominal terlambat, filter Semua/Jatuh tempo/Terlambat, pencarian, daftar terurut (terlambat → jatuh tempo → berjalan).
 - Catat / ubah pinjaman: arah, kontak (dengan saran), nominal berformat otomatis, tanggal, jatuh tempo + pintasan (1 minggu…3 bulan), catatan.
 - Detail: sisa + progress, riwayat pembayaran, catat pembayaran (25% / 50% / Lunasi), tandai lunas, ingatkan (share teks sopan), hapus.
-- Kontak: saldo bersih per orang. Laporan: ringkasan piutang & utang per status.
+- Kontak: sisa piutang per orang. Laporan: piutang belum/sudah kembali, total jasa, jumlah per status.
 - Backup Google Drive: manual, pulihkan (dengan konfirmasi), otomatis harian. Tema terang/gelap mengikuti sistem.
 
 ## Menjalankan lokal

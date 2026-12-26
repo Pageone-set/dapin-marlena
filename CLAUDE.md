@@ -1,6 +1,6 @@
 # Dapin Marlena: aturan proyek
 
-Aplikasi pencatatan dana pinjam (piutang dan utang) dengan backup ke Google Drive.
+Aplikasi pencatatan dana pinjam **khusus piutang** (uang yang saya pinjamkan, dicicil) dengan backup ke Google Drive.
 Kode di `app/` (Expo SDK 58, Expo Router, TypeScript). Design system di `design/project/`.
 Aturan Expo umum ada di `app/AGENTS.md`; file ini berisi aturan khusus proyek dan menang bila bertentangan.
 
@@ -19,6 +19,7 @@ Sumber kebenaran:
 - Semua perubahan data lewat `useStore()` (reducer). Layar tidak menulis AsyncStorage langsung.
 - Uang disimpan sebagai **bilangan bulat rupiah**. Tidak ada float, tidak ada sen.
 - Tanggal disimpan sebagai string ISO `YYYY-MM-DD`. Format tampilan hanya lewat `src/data/format.ts`.
+- Aplikasi hanya mencatat piutang. Pinjaman baru selalu `direction: 'lent'`; layar memakai `receivables()` dari `src/data/format.ts`. Jangan menghapus `Direction`/`borrowed` dari tipe: backup lama bisa berisi utang dan harus tetap terbaca.
 - Mengubah bentuk `Database`: naikkan `schema`, tambahkan migrasi di `parseDatabase`, jangan hapus field lama tanpa migrasi. Backup lama di Drive harus tetap bisa dipulihkan.
 - Tambah dependensi hanya dengan `npx expo install <paket>`. Hindari paket baru bila RN atau Expo sudah menyediakannya.
 - Sebelum menyatakan selesai: `npx tsc --noEmit` dan `npx expo export --platform android` lolos. Untuk perubahan dependensi atau config, juga `npx expo-doctor`.
@@ -44,9 +45,9 @@ Sumber kebenaran:
 - Bahasa Indonesia, santai-sopan, kalimat pendek, kata kerja di depan ("Catat pinjaman", "Tandai lunas").
 - Sentence case, tanpa tanda seru, tanpa emoji.
 - Tulis **utang**, bukan "hutang". Pakai **ingatkan**, bukan "tagih".
-- Uang: `Rp 1.250.000`; ringkas `Rp 1,2 jt` hanya di ruang sempit. Piutang bertanda `+`, utang `−` di daftar.
+- Uang: `Rp 1.250.000`; ringkas `Rp 1,2 jt` hanya di ruang sempit. Sisa piutang bertanda `+` di daftar.
 - Pesan error menjelaskan cara memperbaiki ("Melebihi sisa Rp 1.000.000"), bukan kode teknis.
-- Arah uang tidak pernah hanya warna: selalu warna + ikon (`arrow-down-left` piutang, `arrow-up-right` utang) + kata.
+- Piutang tidak pernah hanya warna: selalu warna + ikon (`arrow-down-left`) + kata.
 
 ## 4. Aksesibilitas
 

@@ -139,6 +139,27 @@ export function effectiveDue(loan: Loan, today = todayISO()): string | undefined
   return loan.dueDate;
 }
 
+/** Aplikasi hanya mencatat piutang. Catatan utang dari backup lama tetap disimpan, tapi tidak ditampilkan. */
+export function receivables(loans: Loan[]): Loan[] {
+  return loans.filter((l) => l.direction === 'lent');
+}
+
+/** Jasa = total kembali − pokok (0 bila tanpa cicilan atau tanpa jasa). */
+export function feeAmount(loan: Loan): number {
+  return Math.max(0, totalDue(loan) - loan.principal);
+}
+
+/** Nominal yang sudah lewat tanggalnya tapi belum dibayar. */
+export function overdueAmount(loan: Loan, today = todayISO()): number {
+  if (remaining(loan) === 0) return 0;
+  if (loan.plan) {
+    return schedule(loan, today)
+      .filter((i) => i.date < today)
+      .reduce((sum, i) => sum + (i.amount - i.paid), 0);
+  }
+  return loan.dueDate && loan.dueDate < today ? remaining(loan) : 0;
+}
+
 export const DUE_SOON_DAYS = 7;
 /** Cicilan mingguan: "jatuh tempo" hanya 2 hari terakhir, supaya badge tidak selalu menyala. */
 export const DUE_SOON_DAYS_INSTALLMENT = 2;

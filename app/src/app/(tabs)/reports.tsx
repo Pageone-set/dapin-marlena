@@ -6,18 +6,18 @@ import { AppText } from '../../components/AppText';
 import { Card } from '../../components/Card';
 import { EmptyState } from '../../components/EmptyState';
 import { AppBar, Screen } from '../../components/Screen';
-import { loanStatus, paidAmount, remaining, rupiah, totalDue } from '../../data/format';
+import { feeAmount, loanStatus, paidAmount, receivables, remaining, rupiah, totalDue } from '../../data/format';
 import { useStore } from '../../data/store';
-import type { Direction, LoanStatus } from '../../data/types';
+import type { Loan, LoanStatus } from '../../data/types';
 import { useAppTheme } from '../../theme/ThemeProvider';
 import { radius, space } from '../../theme/tokens';
 
-type Stats = { total: number; returned: number; outstanding: number; count: Record<LoanStatus, number> };
+type Stats = { total: number; returned: number; outstanding: number; fee: number; count: Record<LoanStatus, number> };
 
-function stats(loans: ReturnType<typeof useStore>['db']['loans'], dir: Direction): Stats {
-  const s: Stats = { total: 0, returned: 0, outstanding: 0, count: { running: 0, due: 0, late: 0, paid: 0 } };
+function stats(loans: Loan[]): Stats {
+  const s: Stats = { total: 0, returned: 0, outstanding: 0, fee: 0, count: { running: 0, due: 0, late: 0, paid: 0 } };
   for (const l of loans) {
-    if (l.direction !== dir) continue;
+    s.fee += feeAmount(l);
     s.total += totalDue(l);
     s.returned += Math.min(totalDue(l), paidAmount(l));
     s.outstanding += remaining(l);
@@ -28,25 +28,24 @@ function stats(loans: ReturnType<typeof useStore>['db']['loans'], dir: Direction
 
 export default function Reports() {
   const { db } = useStore();
-  const lent = useMemo(() => stats(db.loans, 'lent'), [db.loans]);
-  const borrowed = useMemo(() => stats(db.loans, 'borrowed'), [db.loans]);
+  const loans = useMemo(() => receivables(db.loans), [db.loans]);
+  const lent = useMemo(() => stats(loans), [loans]);
 
   return (
     <Screen>
       <AppBar title="Laporan" leading="none" />
-      {db.loans.length === 0 ? (
+      {loans.length === 0 ? (
         <EmptyState icon={ChartPie} title="Belum ada data" body="Laporan muncul setelah ada catatan pinjaman." />
       ) : (
         <ScrollView contentContainerStyle={styles.body}>
-          <Section title="Piutang" subtitle="Uang yang saya pinjamkan" s={lent} tint="lent" />
-          <Section title="Utang" subtitle="Uang yang saya pinjam" s={borrowed} tint="borrowed" />
+          <Section title="Piutang" subtitle="Uang yang saya pinjamkan" s={lent} />
         </ScrollView>
       )}
     </Screen>
   );
 }
 
-function Section({ title, subtitle, s, tint }: { title: string; subtitle: string; s: Stats; tint: 'lent' | 'borrowed' }) {
+function Section({ title, subtitle, s }: { title: string; subtitle: string; s: Stats }) {
   const { colors } = useAppTheme();
   const pct = s.total ? s.returned / s.total : 0;
   return (
@@ -63,20 +62,21 @@ function Section({ title, subtitle, s, tint }: { title: string; subtitle: string
         <AppText variant="overline" color="inkMuted">
           Belum kembali
         </AppText>
-        <AppText variant="amountLg" color={tint}>
+        <AppText variant="amountLg" color="lent">
           {rupiah(s.outstanding)}
         </AppText>
       </View>
       <View
         accessibilityRole="progressbar"
-        accessibilityLabel={`${Math.round(pct * 100)} persen sudah ${tint === 'lent' ? 'kembali' : 'dibayar'}`}
+        accessibilityLabel={`${Math.round(pct * 100)} persen sudah kembali`}
         style={[styles.track, { backgroundColor: colors.surfaceSunken }]}
       >
-        <View style={{ width: `${pct * 100}%`, backgroundColor: colors[tint], height: '100%', borderRadius: radius.pill }} />
+        <View style={{ width: `${pct * 100}%`, backgroundColor: colors.lent, height: '100%', borderRadius: radius.pill }} />
       </View>
       <View style={styles.grid}>
         <Stat label="Total dicatat" value={rupiah(s.total)} />
-        <Stat label={tint === 'lent' ? 'Sudah kembali' : 'Sudah dibayar'} value={rupiah(s.returned)} />
+        <Stat label="Sudah kembali" value={rupiah(s.returned)} />
+        <Stat label="Jasa" value={rupiah(s.fee)} />
       </View>
       <View style={styles.grid}>
         <Stat label="Terlambat" value={String(s.count.late)} color={s.count.late ? 'danger' : undefined} />

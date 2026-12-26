@@ -1,5 +1,5 @@
 import { router, useLocalSearchParams } from 'expo-router';
-import { ArrowDownLeft, ArrowUpRight, Minus, Plus, Users } from 'lucide-react-native';
+import { Minus, Plus, Users } from 'lucide-react-native';
 import { useEffect, useMemo, useState } from 'react';
 import { KeyboardAvoidingView, Platform, Pressable, ScrollView, StyleSheet, View } from 'react-native';
 import { AppText } from '../../components/AppText';
@@ -40,7 +40,8 @@ export default function LoanForm() {
   const { db, addLoan, updateLoan } = useStore();
   const { colors } = useAppTheme();
 
-  const [direction, setDirection] = useState<Direction>(editing?.direction ?? 'lent');
+  // Aplikasi hanya mencatat piutang; catatan lama tetap memakai arahnya sendiri.
+  const direction: Direction = editing?.direction ?? 'lent';
   const [contactName, setContactName] = useState(editing?.contactName ?? '');
   const [principal, setPrincipal] = useState(editing?.principal ?? 0);
   const [date, setDate] = useState(editing?.date ?? todayISO());
@@ -123,16 +124,6 @@ export default function LoanForm() {
       <AppBar title={editing ? 'Ubah pinjaman' : 'Catat pinjaman'} leading="close" />
       <KeyboardAvoidingView style={styles.flex} behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
         <ScrollView contentContainerStyle={styles.body} keyboardShouldPersistTaps="handled">
-          <SegmentedControl<Direction>
-            accessibilityLabel="Arah pinjaman"
-            value={direction}
-            onChange={setDirection}
-            segments={[
-              { value: 'lent', label: 'Meminjamkan', icon: ArrowDownLeft },
-              { value: 'borrowed', label: 'Meminjam', icon: ArrowUpRight },
-            ]}
-          />
-
           <View>
             <TextField
               label={direction === 'lent' ? 'Kepada siapa' : 'Dari siapa'}

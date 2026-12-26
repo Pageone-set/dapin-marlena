@@ -1,6 +1,6 @@
 # Dapin Marlena — design system
 
-**Dapin Marlena** (Dana Pinjam) adalah aplikasi Android/iOS (React Native) untuk mencatat uang yang **saya pinjamkan** (piutang) dan yang **saya pinjam** (utang), mencatat cicilan, mengingatkan jatuh tempo, dan mencadangkan data ke **Google Drive** pengguna.
+**Dapin Marlena** (Dana Pinjam) adalah aplikasi Android/iOS (React Native) untuk mencatat uang yang **saya pinjamkan** (piutang), mencatat cicilan, mengingatkan jatuh tempo, dan mencadangkan data ke **Google Drive** pengguna.
 
 Karakter visual: **clean, modern, minimalis.** Monokrom gelap-terang dengan satu aksen jingga. Angka adalah tokoh utama, ruang kosong lega, sudut membulat besar seperti logo.
 
@@ -21,7 +21,7 @@ Aturan pakai:
 
 | Nama | Hex | Peran |
 |---|---|---|
-| Dark Void | `#151419` | Tinta utama, kartu saldo, tab bar |
+| Dark Void | `#151419` | Tinta utama, kartu piutang, tab bar |
 | Liquid Lava | `#F56E0F` | Satu-satunya aksen: aksi utama, piutang, tab aktif |
 | Gluon Grey | `#1B1B1E` | Kartu di tema gelap |
 | Slate Grey | `#262626` | Lapisan terangkat di kartu gelap, garis gelap |
@@ -42,7 +42,7 @@ Komponen **tidak** memakai token palet langsung. Komponen memakai token semantik
 1. **Satu aksen.** Lava muncul sedikit dan berarti sesuatu: aksi utama, piutang, atau posisi aktif. Bila semua jingga, tidak ada yang penting.
 2. **Monokrom dulu.** Hirarki dibangun dari ukuran, ketebalan, dan terang-gelap, bukan dari banyak warna.
 3. **Angka dulu.** Setiap layar menjawab "berapa, ke siapa, kapan" dalam satu pandangan. Nominal besar, tebal, rata kanan di daftar.
-4. **Arah uang tidak ambigu.** Piutang = `lent` (lava) + `arrow-down-left` + kata "Piutang". Utang = `borrowed` (tinta) + `arrow-up-right` + kata "Utang". Warna tidak pernah berdiri sendiri.
+4. **Hanya piutang.** Aplikasi mencatat uang yang dipinjamkan saja. Piutang = `lent` (lava) + `arrow-down-left` + kata "Piutang"; warna tidak pernah berdiri sendiri. Token `borrowed` tetap ada untuk catatan utang dari backup lama, tetapi tidak dipakai di layar baru.
 5. **Satu aksi utama per layar.** FAB Catat di Beranda, Simpan di form, Catat pembayaran di Detail.
 
 ## Suara & bahasa
@@ -67,7 +67,7 @@ Satu keluarga: **Urbanist** (Google Fonts, OFL). Geometris dan membulat, senada 
 | Peran | Token | Ukuran/Line | Berat |
 |---|---|---|---|
 | Input nominal | `amount-display` | 40/44 | 700 |
-| Saldo hero | `amount-hero` | 36/40 | 700 |
+| Hero piutang | `amount-hero` | 36/40 | 700 |
 | Sisa pinjaman | `amount-lg` | 28/34 | 700 |
 | Judul layar utama | `title-lg` | 28/34 | 700 |
 | Judul app bar / sheet | `title` | 20/26 | 700 |
@@ -95,12 +95,12 @@ Grid **4 pt**: `space-1` 4 · `space-2` 8 · `space-3` 12 · `space-4` 16 · `sp
 
 ## Ikonografi
 
-Pustaka **Lucide** (`lucide-react-native`). Garis 2 px, ujung bulat, grid 24, cocok dengan sudut membulat logo. Ukuran 24 di navigasi, 20 di tombol dan baris, 16 di badge. Warna mengikuti teks di sebelahnya. Ikon arah uang memakai `lent` / `borrowed`.
+Pustaka **Lucide** (`lucide-react-native`). Garis 2 px, ujung bulat, grid 24, cocok dengan sudut membulat logo. Ukuran 24 di navigasi, 20 di tombol dan baris, 16 di badge. Warna mengikuti teks di sebelahnya. Ikon piutang memakai `lent`.
 
 | Makna | Lucide |
 |---|---|
 | Piutang | `arrow-down-left` |
-| Utang | `arrow-up-right` |
+| Terlambat (nominal) | `clock` |
 | Beranda / Kontak / Laporan / Pengaturan | `house` / `users` / `chart-pie` / `settings` |
 | Catat | `plus` |
 | Pembayaran | `receipt` |
@@ -112,7 +112,7 @@ Pustaka **Lucide** (`lucide-react-native`). Garis 2 px, ujung bulat, grid 24, co
 
 - **Tab bar mengambang**: pil `inverse` 64 dp, inset `space-5` dari tepi dan bawah. Tab aktif berupa lingkaran lava dengan ikon `on-primary`, tab lain ikon `on-inverse-muted`.
 - **FAB**: lingkaran 56 dp lava di atas tab bar, ikon `plus` Dark Void.
-- **Kartu hero**: `inverse`, radius 24. Saldo `amount-hero` `on-inverse`, chip tren lava, dua sel `inverse-raised` untuk piutang dan utang.
+- **Kartu hero**: `inverse`, radius 24. Piutang berjalan `amount-hero` `on-inverse`, chip pinjaman aktif lava, dua sel `inverse-raised`: minggu ini (uang masuk 7 hari terakhir) dan terlambat.
 - **Baris pinjaman**: kartu `surface-raised` radius 16, avatar inisial 44, nominal kanan, badge status di bawahnya.
 
 ## Arsitektur informasi

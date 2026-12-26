@@ -1,5 +1,5 @@
 import { Redirect, router } from 'expo-router';
-import { ArrowDownLeft, ArrowUpRight, CloudUpload, Search, Wallet } from 'lucide-react-native';
+import { CloudUpload, Search, Wallet } from 'lucide-react-native';
 import { useMemo, useState } from 'react';
 import { FlatList, Image, Pressable, StyleSheet, TextInput, View } from 'react-native';
 import { AppText } from '../../components/AppText';
@@ -10,13 +10,12 @@ import { LoanCard } from '../../components/LoanCard';
 import { IconButton, Screen } from '../../components/Screen';
 import { SegmentedControl } from '../../components/SegmentedControl';
 import { SummaryCard } from '../../components/SummaryCard';
-import { addDays, loanStatus, relativeTime, remaining, sortLoans, todayISO } from '../../data/format';
+import { addDays, loanStatus, overdueAmount, receivables, relativeTime, remaining, sortLoans, todayISO } from '../../data/format';
 import { useStore } from '../../data/store';
-import type { Direction } from '../../data/types';
 import { useAppTheme } from '../../theme/ThemeProvider';
 import { palette, radius, space, type, TOUCH } from '../../theme/tokens';
 
-type Filter = 'all' | Direction;
+type Filter = 'all' | 'due' | 'late';
 
 function greeting(): string {
   const h = new Date().getHours();
@@ -33,16 +32,17 @@ export default function Home() {
   const [query, setQuery] = useState('');
   const [searching, setSearching] = useState(false);
 
-  const active = useMemo(() => db.loans.filter((l) => loanStatus(l) !== 'paid'), [db.loans]);
+  const loans = useMemo(() => receivables(db.loans), [db.loans]);
+  const active = useMemo(() => loans.filter((l) => loanStatus(l) !== 'paid'), [loans]);
   const totals = useMemo(
     () =>
       active.reduce(
         (t, l) => {
-          if (l.direction === 'lent') t.receivable += remaining(l);
-          else t.debt += remaining(l);
+          t.outstanding += remaining(l);
+          t.overdue += overdueAmount(l);
           return t;
         },
-        { receivable: 0, debt: 0 },
+        { outstanding: 0, overdue: 0 },
       ),
     [active],
   );
@@ -52,7 +52,7 @@ export default function Home() {
     return sortLoans(
       active.filter(
         (l) =>
-          (filter === 'all' || l.direction === filter) &&
+          (filter === 'all' || loanStatus(l) === filter) &&
           (!q || l.contactName.toLowerCase().includes(q) || l.note?.toLowerCase().includes(q)),
       ),
     );
@@ -61,9 +61,9 @@ export default function Home() {
   const week = useMemo(() => {
     const days = Array.from({ length: 7 }, (_, i) => addDays(todayISO(), i - 6));
     return days.map((d) =>
-      db.loans.reduce((sum, l) => sum + l.payments.filter((p) => p.date === d).reduce((a, p) => a + p.amount, 0), 0),
+      loans.reduce((sum, l) => sum + l.payments.filter((p) => p.date === d).reduce((a, p) => a + p.amount, 0), 0),
     );
-  }, [db.loans]);
+  }, [loans]);
 
   if (!db.meta.onboarded && db.loans.length === 0) return <Redirect href="/welcome" />;
 
@@ -75,7 +75,7 @@ export default function Home() {
 
   const header = (
     <View style={styles.headerWrap}>
-      <SummaryCard receivable={totals.receivable} debt={totals.debt} activeCount={active.length} week={week} />
+      <SummaryCard outstanding={totals.outstanding} overdue={totals.overdue} activeCount={active.length} week={week} />
       {backupStale && (
         <Pressable
           accessibilityRole="button"
@@ -101,8 +101,8 @@ export default function Home() {
         onChange={setFilter}
         segments={[
           { value: 'all', label: 'Semua' },
-          { value: 'lent', label: 'Piutang', icon: ArrowDownLeft },
-          { value: 'borrowed', label: 'Utang', icon: ArrowUpRight },
+          { value: 'due', label: 'Jatuh tempo' },
+          { value: 'late', label: 'Terlambat' },
         ]}
       />
     </View>
@@ -160,11 +160,11 @@ export default function Home() {
         ListHeaderComponent={header}
         ItemSeparatorComponent={() => <View style={{ height: space[3] }} />}
         ListEmptyComponent={
-          db.loans.length === 0 ? (
+          loans.length === 0 ? (
             <EmptyState
               icon={Wallet}
               title="Belum ada catatan"
-              body="Mulai dengan mencatat pinjaman pertama. Data tersimpan di HP ini."
+              body="Catat uang yang Anda pinjamkan. Data tersimpan di HP ini."
               actionLabel="Catat pinjaman"
               onAction={() => router.push('/loan/new')}
             />

@@ -10,13 +10,13 @@ import { EmptyState } from '../../components/EmptyState';
 import { Fab } from '../../components/Fab';
 import { LoanCard } from '../../components/LoanCard';
 import { AppBar, Screen } from '../../components/Screen';
-import { remaining, rupiah, sortLoans } from '../../data/format';
+import { receivables, remaining, rupiah, sortLoans } from '../../data/format';
 import { useStore } from '../../data/store';
 import type { Loan } from '../../data/types';
 import { useAppTheme } from '../../theme/ThemeProvider';
 import { space } from '../../theme/tokens';
 
-type Group = { name: string; loans: Loan[]; net: number; active: number };
+type Group = { name: string; loans: Loan[]; outstanding: number; active: number };
 
 export default function Contacts() {
   const { db } = useStore();
@@ -25,16 +25,16 @@ export default function Contacts() {
 
   const groups = useMemo<Group[]>(() => {
     const m = new Map<string, Group>();
-    for (const l of db.loans) {
+    for (const l of receivables(db.loans)) {
       const key = l.contactName.trim();
-      const g = m.get(key) ?? { name: key, loans: [], net: 0, active: 0 };
+      const g = m.get(key) ?? { name: key, loans: [], outstanding: 0, active: 0 };
       g.loans.push(l);
       const r = remaining(l);
-      g.net += l.direction === 'lent' ? r : -r;
+      g.outstanding += r;
       if (r > 0) g.active += 1;
       m.set(key, g);
     }
-    return [...m.values()].sort((a, b) => b.active - a.active || Math.abs(b.net) - Math.abs(a.net));
+    return [...m.values()].sort((a, b) => b.active - a.active || b.outstanding - a.outstanding);
   }, [db.loans]);
 
   return (
@@ -62,11 +62,11 @@ export default function Contacts() {
               <Pressable
                 accessibilityRole="button"
                 accessibilityState={{ expanded }}
-                accessibilityLabel={`${g.name}, ${g.net >= 0 ? 'piutang' : 'utang'} ${rupiah(Math.abs(g.net))}, ${g.active} aktif`}
+                accessibilityLabel={`${g.name}, ${g.outstanding ? `belum kembali ${rupiah(g.outstanding)}` : 'lunas'}, ${g.active} aktif`}
                 onPress={() => setOpen(expanded ? null : g.name)}
               >
                 <Card style={styles.row}>
-                  <Avatar name={g.name} direction={g.net < 0 ? 'borrowed' : 'lent'} />
+                  <Avatar name={g.name} direction="lent" />
                   <View style={styles.flex}>
                     <AppText variant="subtitle" numberOfLines={1}>
                       {g.name}
@@ -77,12 +77,12 @@ export default function Contacts() {
                     </AppText>
                   </View>
                   <View style={styles.end}>
-                    <AppText variant="amount" color={g.net === 0 ? 'inkMuted' : g.net > 0 ? 'lent' : 'borrowed'}>
-                      {g.net === 0 ? 'Impas' : rupiah(Math.abs(g.net))}
+                    <AppText variant="amount" color={g.outstanding ? 'lent' : 'inkMuted'}>
+                      {g.outstanding ? rupiah(g.outstanding) : 'Lunas'}
                     </AppText>
-                    {g.net !== 0 && (
+                    {g.outstanding > 0 && (
                       <AppText variant="caption" color="inkMuted">
-                        {g.net > 0 ? 'Piutang' : 'Utang'}
+                        Belum kembali
                       </AppText>
                     )}
                   </View>

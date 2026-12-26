@@ -1,4 +1,4 @@
-import { ArrowDownLeft, ArrowUpRight, type LucideIcon } from 'lucide-react-native';
+import { ArrowDownLeft, Clock, type LucideIcon } from 'lucide-react-native';
 import { StyleSheet, View } from 'react-native';
 import { rupiah, rupiahShort } from '../data/format';
 import { useAppTheme } from '../theme/ThemeProvider';
@@ -6,26 +6,28 @@ import { radius, space } from '../theme/tokens';
 import { AppText } from './AppText';
 
 type Props = {
-  receivable: number;
-  debt: number;
+  /** Sisa semua piutang aktif. */
+  outstanding: number;
+  /** Nominal cicilan/jatuh tempo yang sudah lewat dan belum dibayar. */
+  overdue: number;
   activeCount: number;
   /** Nominal pembayaran masuk per hari, 7 hari terakhir (lama → baru). */
   week?: number[];
 };
 
-/** Kartu hero Beranda: blok `inverse` dengan saldo bersih, grafik 7 hari, dan dua sel arah. */
-export function SummaryCard({ receivable, debt, activeCount, week = [] }: Props) {
+/** Kartu hero Beranda: blok `inverse` dengan piutang berjalan, grafik 7 hari, uang masuk, dan terlambat. */
+export function SummaryCard({ outstanding, overdue, activeCount, week = [] }: Props) {
   const { colors } = useAppTheme();
-  const net = receivable - debt;
+  const received = week.reduce((a, v) => a + v, 0);
   const max = Math.max(1, ...week);
   return (
     <View
       accessible
-      accessibilityLabel={`Saldo bersih ${rupiah(net)}. Piutang ${rupiah(receivable)}. Utang ${rupiah(debt)}. ${activeCount} pinjaman aktif.`}
+      accessibilityLabel={`Piutang berjalan ${rupiah(outstanding)}. ${activeCount} pinjaman aktif. Masuk 7 hari terakhir ${rupiah(received)}. Terlambat ${rupiah(overdue)}.`}
       style={[styles.card, { backgroundColor: colors.inverse }]}
     >
       <AppText variant="overline" style={{ color: colors.onInverseMuted }}>
-        Saldo bersih
+        Piutang berjalan
       </AppText>
       <AppText
         variant="amountHero"
@@ -33,7 +35,7 @@ export function SummaryCard({ receivable, debt, activeCount, week = [] }: Props)
         adjustsFontSizeToFit
         numberOfLines={1}
       >
-        {rupiah(net)}
+        {rupiah(outstanding)}
       </AppText>
       <View style={styles.trendRow}>
         <View style={[styles.chip, { backgroundColor: colors.primary }]}>
@@ -59,8 +61,8 @@ export function SummaryCard({ receivable, debt, activeCount, week = [] }: Props)
         )}
       </View>
       <View style={styles.split}>
-        <Cell label="Piutang" value={receivable} icon={ArrowDownLeft} dotBg={colors.primary} dotFg={colors.onPrimary} />
-        <Cell label="Utang" value={debt} icon={ArrowUpRight} dotBg={colors.onInverse} dotFg={colors.inverse} />
+        <Cell label="Minggu ini" value={received} icon={ArrowDownLeft} dotBg={colors.primary} dotFg={colors.onPrimary} />
+        <Cell label="Terlambat" value={overdue} icon={Clock} dotBg={colors.onInverse} dotFg={colors.inverse} />
       </View>
     </View>
   );

@@ -8,6 +8,6 @@ Status pinjaman selalu berupa teks + ikon, tidak hanya warna. Tinggi 24, radius 
 | Jatuh tempo (≤ 7 hari) | `inverse` | `on-inverse` |
 | Terlambat | `danger-soft` | `danger` |
 | Lunas | `success-soft` | `success` |
-| Piutang / Utang | `lent-soft` / `borrowed-soft` | `lent` / `borrowed` |
+| Piutang | `lent-soft` | `lent` |
 
 Tidak ada kuning atau amber: aksen hangat hanya milik Liquid Lava.

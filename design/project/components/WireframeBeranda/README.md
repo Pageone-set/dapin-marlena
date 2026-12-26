@@ -1,10 +1,10 @@
 # Beranda
 
-Pusat aplikasi. Kartu saldo gelap adalah titik fokus; daftar diurutkan dari yang paling butuh perhatian (terlambat, jatuh tempo, berjalan).
+Pusat aplikasi, hanya berisi piutang. Kartu gelap piutang berjalan adalah titik fokus; daftar diurutkan dari yang paling butuh perhatian (terlambat, jatuh tempo, berjalan).
 
 Catatan:
 
-- Kartu hero Dark Void: saldo bersih, tren bulan ini, grafik 7 hari.
-- Filter pil Semua/Piutang/Utang.
+- Kartu hero Dark Void: piutang berjalan, pinjaman aktif, grafik 7 hari, uang masuk minggu ini, terlambat.
+- Filter pil Semua/Jatuh tempo/Terlambat.
 - FAB lava di atas tab bar mengambang.
-- Nominal piutang bertanda + lava, utang − tinta.
+- Nominal sisa bertanda + lava.
