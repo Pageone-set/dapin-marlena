@@ -11,6 +11,7 @@ import {
   useState,
   type ReactNode,
 } from 'react';
+import { deleteProof } from './proofs';
 import { emptyDatabase, type Database, type Loan, type Meta, type Payment } from './types';
 
 const STORAGE_KEY = 'dapin:db:v1';
@@ -21,6 +22,7 @@ type Action =
   | { type: 'deleteLoan'; id: string }
   | { type: 'addPayment'; loanId: string; payment: Payment }
   | { type: 'deletePayment'; loanId: string; paymentId: string }
+  | { type: 'setPaymentProof'; loanId: string; paymentId: string; proof: string | undefined }
   | { type: 'settle'; loanId: string; settledAt: string | undefined }
   | { type: 'setMeta'; meta: Partial<Meta> }
   | { type: 'replaceAll'; db: Database };
@@ -61,6 +63,14 @@ function reducer(db: Database, a: Action): Database {
           payments: l.payments.filter((p) => p.id !== a.paymentId),
         })),
       };
+    case 'setPaymentProof':
+      return {
+        ...db,
+        loans: touch(db.loans, a.loanId, (l) => ({
+          ...l,
+          payments: l.payments.map((p) => (p.id === a.paymentId ? { ...p, proof: a.proof } : p)),
+        })),
+      };
     case 'settle':
       return { ...db, loans: touch(db.loans, a.loanId, (l) => ({ ...l, settledAt: a.settledAt })) };
     case 'setMeta':
@@ -82,6 +92,10 @@ export function parseDatabase(raw: unknown): Database {
   return { schema: 1, loans: d.loans, meta: { autoBackup: true, ...(d.meta ?? {}) } };
 }
 
+function findPayment(db: Database, loanId: string, paymentId: string): Payment | undefined {
+  return db.loans.find((l) => l.id === loanId)?.payments.find((p) => p.id === paymentId);
+}
+
 type NewLoan = Omit<Loan, 'id' | 'payments' | 'createdAt' | 'updatedAt'>;
 
 type Store = {
@@ -92,6 +106,8 @@ type Store = {
   deleteLoan: (id: string) => void;
   addPayment: (loanId: string, input: Omit<Payment, 'id'>) => void;
   deletePayment: (loanId: string, paymentId: string) => void;
+  /** Ganti atau hapus (undefined) foto bukti; file lama ikut dihapus. */
+  setPaymentProof: (loanId: string, paymentId: string, proof: string | undefined) => void;
   setSettled: (loanId: string, settled: boolean) => void;
   setMeta: (meta: Partial<Meta>) => void;
   replaceAll: (db: Database) => void;
@@ -140,10 +156,21 @@ export function StoreProvider({ children }: { children: ReactNode }) {
       db,
       addLoan,
       updateLoan,
-      deleteLoan: (id) => dispatch({ type: 'deleteLoan', id }),
+      deleteLoan: (id) => {
+        dbRef.current.loans.find((l) => l.id === id)?.payments.forEach((p) => deleteProof(p.proof));
+        dispatch({ type: 'deleteLoan', id });
+      },
       addPayment: (loanId, input) =>
         dispatch({ type: 'addPayment', loanId, payment: { ...input, id: randomUUID() } }),
-      deletePayment: (loanId, paymentId) => dispatch({ type: 'deletePayment', loanId, paymentId }),
+      deletePayment: (loanId, paymentId) => {
+        deleteProof(findPayment(dbRef.current, loanId, paymentId)?.proof);
+        dispatch({ type: 'deletePayment', loanId, paymentId });
+      },
+      setPaymentProof: (loanId, paymentId, proof) => {
+        const old = findPayment(dbRef.current, loanId, paymentId)?.proof;
+        if (old && old !== proof) deleteProof(old);
+        dispatch({ type: 'setPaymentProof', loanId, paymentId, proof });
+      },
       setSettled: (loanId, settled) =>
         dispatch({ type: 'settle', loanId, settledAt: settled ? now() : undefined }),
       setMeta: (meta) => dispatch({ type: 'setMeta', meta }),

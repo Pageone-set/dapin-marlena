@@ -7,6 +7,8 @@ export type Payment = {
   /** yyyy-mm-dd */
   date: string;
   note?: string;
+  /** Nama file foto bukti (screenshot transfer) di folder `proofs/`; lihat data/proofs.ts. */
+  proof?: string;
 };
 
 /** Seberapa sering cicilan jatuh tempo. */

@@ -93,6 +93,15 @@ Grid **4 pt**: `space-1` 4 · `space-2` 8 · `space-3` 12 · `space-4` 16 · `sp
 
 150 ms (tekan, skala 0.97), 220 ms (sheet), easing standar. Angka tidak dianimasikan berjalan. "Kurangi gerakan" dari sistem dihormati.
 
+
+### Bukti pembayaran
+
+Pembayaran boleh punya satu foto bukti, biasanya screenshot transfer yang dikirim lewat WhatsApp.
+
+- **Sheet Catat pembayaran**: baris `Lampirkan bukti (opsional)` di bawah catatan, garis putus-putus `line-strong`, ikon `image-plus`. Membuka galeri, bukan kamera. Setelah dipilih: thumbnail 48 dp radius `radius-sm` di atas `surface-sunken`, tautan "Ganti foto" (`primary-text`) dan tombol hapus 48 dp.
+- **Riwayat pembayaran di Detail**: thumbnail 32 dp menggantikan ikon `receipt`, keterangan "· Ada bukti". Ketuk untuk layar penuh (Hapus bukti, Ganti foto). Tanpa bukti: ikon `image-plus` di kanan; ketuk untuk melampirkan.
+- Foto disalin ke folder aplikasi dan ikut dicadangkan ke appDataFolder Google Drive sebagai file `proof-<nama>`.
+
 ## Ikonografi
 
 Pustaka **Lucide** (`lucide-react-native`). Garis 2 px, ujung bulat, grid 24, cocok dengan sudut membulat logo. Ukuran 24 di navigasi, 20 di tombol dan baris, 16 di badge. Warna mengikuti teks di sebelahnya. Ikon piutang memakai `lent`.

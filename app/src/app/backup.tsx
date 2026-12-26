@@ -8,7 +8,8 @@ import { Card } from '../components/Card';
 import { AppBar, Screen } from '../components/Screen';
 import { relativeTime } from '../data/format';
 import { useStore } from '../data/store';
-import { backupNow, fetchRemote } from '../services/backup';
+import { pruneProofs } from '../data/proofs';
+import { backupNow, fetchRemote, restoreProofs } from '../services/backup';
 import { currentAccount, signIn, signOut, type DriveAccount } from '../services/googleDrive';
 import { useAppTheme } from '../theme/ThemeProvider';
 import { space } from '../theme/tokens';
@@ -78,9 +79,14 @@ export default function Backup() {
             text: 'Pulihkan',
             style: 'destructive',
             onPress: () =>
-              replaceAll({
-                ...remote.db,
-                meta: { ...remote.db.meta, lastBackupAt: remote.info.modifiedTime, lastBackupError: undefined },
+              run('restore', async () => {
+                const next = {
+                  ...remote.db,
+                  meta: { ...remote.db.meta, lastBackupAt: remote.info.modifiedTime, lastBackupError: undefined },
+                };
+                replaceAll(next);
+                pruneProofs(next);
+                await restoreProofs(next);
               }),
           },
         ],
@@ -167,7 +173,7 @@ export default function Backup() {
         </Card>
 
         <AppText variant="caption" color="inkMuted">
-          Data disimpan di folder aplikasi tersembunyi di Google Drive Anda. Dapin tidak bisa membaca file Drive lainnya.
+          Data dan foto bukti disimpan di folder aplikasi tersembunyi di Google Drive Anda. Dapin tidak bisa membaca file Drive lainnya.
         </AppText>
       </ScrollView>
     </Screen>

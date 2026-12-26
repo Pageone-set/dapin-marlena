@@ -1,12 +1,13 @@
 import { router, useLocalSearchParams } from 'expo-router';
-import { Check, CircleCheck, EllipsisVertical, Pencil, Receipt, RotateCcw, Send, Trash2 } from 'lucide-react-native';
+import { Check, CircleCheck, EllipsisVertical, ImagePlus, Pencil, Receipt, RotateCcw, Send, Trash2 } from 'lucide-react-native';
 import { useState } from 'react';
-import { Alert, Modal, Pressable, ScrollView, Share, StyleSheet, View } from 'react-native';
+import { Alert, Image, Modal, Pressable, ScrollView, Share, StyleSheet, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { AppText } from '../../components/AppText';
 import { Button } from '../../components/Button';
 import { Card } from '../../components/Card';
 import { PaymentSheet } from '../../components/PaymentSheet';
+import { ProofViewer } from '../../components/ProofViewer';
 import { AppBar, Screen } from '../../components/Screen';
 import { DirectionBadge, StatusBadge } from '../../components/StatusBadge';
 import {
@@ -24,18 +25,21 @@ import {
   todayISO,
   totalDue,
 } from '../../data/format';
+import { pickProof, proofUri } from '../../data/proofs';
 import { useLoan, useStore } from '../../data/store';
+import type { Payment } from '../../data/types';
 import { useAppTheme } from '../../theme/ThemeProvider';
 import { radius, shadow, space, TOUCH } from '../../theme/tokens';
 
 export default function LoanDetail() {
   const { id } = useLocalSearchParams<{ id: string }>();
   const loan = useLoan(id);
-  const { addPayment, deletePayment, deleteLoan, setSettled } = useStore();
+  const { addPayment, deletePayment, deleteLoan, setSettled, setPaymentProof } = useStore();
   const { colors } = useAppTheme();
   const insets = useSafeAreaInsets();
   const [sheet, setSheet] = useState(false);
   const [menu, setMenu] = useState(false);
+  const [viewing, setViewing] = useState<string | null>(null);
 
   if (!loan) {
     return (
@@ -89,6 +93,18 @@ export default function LoanDetail() {
       },
     ]);
   };
+
+  const attachProof = async (pid: string) => {
+    try {
+      const name = await pickProof();
+      if (name) setPaymentProof(loan.id, pid, name);
+    } catch {
+      Alert.alert('Foto tidak bisa dibuka', 'Coba pilih gambar lain dari galeri.');
+    }
+  };
+
+  const openPayment = (p: Payment) => (p.proof ? setViewing(p.id) : attachProof(p.id));
+  const viewed = loan.payments.find((p) => p.id === viewing) ?? null;
 
   const confirmDeletePayment = (pid: string, amount: number) =>
     Alert.alert('Hapus pembayaran?', `Pembayaran ${rupiah(amount)} akan dihapus dan sisa dihitung ulang.`, [
@@ -171,18 +187,27 @@ export default function LoanDetail() {
           loan.payments.map((p) => (
             <Pressable
               key={p.id}
+              onPress={() => openPayment(p)}
               onLongPress={() => confirmDeletePayment(p.id, p.amount)}
-              accessibilityHint="Tekan lama untuk menghapus"
+              accessibilityRole="button"
+              accessibilityLabel={`${p.note || 'Pembayaran'} ${rupiah(p.amount)}, ${formatDate(p.date)}${p.proof ? ', ada bukti' : ''}`}
+              accessibilityHint={p.proof ? 'Ketuk untuk melihat bukti, tekan lama untuk menghapus' : 'Ketuk untuk melampirkan bukti, tekan lama untuk menghapus'}
               style={[styles.payRow, { borderBottomColor: colors.line }]}
             >
-              <Receipt size={20} color={colors[tint]} />
+              {p.proof ? (
+                <Image source={{ uri: proofUri(p.proof) }} style={[styles.payThumb, { backgroundColor: colors.surfaceSunken }]} />
+              ) : (
+                <Receipt size={20} color={colors[tint]} />
+              )}
               <View style={styles.flex}>
                 <AppText variant="body">{p.note || 'Pembayaran'}</AppText>
                 <AppText variant="caption" color="inkMuted">
                   {formatDate(p.date)}
+                  {p.proof ? ' · Ada bukti' : ''}
                 </AppText>
               </View>
               <AppText variant="amount">{rupiah(p.amount)}</AppText>
+              {!p.proof && <ImagePlus size={20} color={colors.inkMuted} />}
             </Pressable>
           ))
         )}
@@ -223,6 +248,26 @@ export default function LoanDetail() {
           addPayment(loan.id, p);
           setSheet(false);
         }}
+      />
+
+      <ProofViewer
+        payment={viewed}
+        onClose={() => setViewing(null)}
+        onReplace={() => viewed && attachProof(viewed.id)}
+        onRemove={() =>
+          viewed &&
+          Alert.alert('Hapus bukti?', 'Foto bukti dihapus dari HP ini. Pembayarannya tetap tercatat.', [
+            { text: 'Batal', style: 'cancel' },
+            {
+              text: 'Hapus',
+              style: 'destructive',
+              onPress: () => {
+                setPaymentProof(loan.id, viewed.id, undefined);
+                setViewing(null);
+              },
+            },
+          ])
+        }
       />
 
       <Modal visible={menu} transparent animationType="fade" onRequestClose={() => setMenu(false)}>
@@ -326,6 +371,7 @@ const styles = StyleSheet.create({
   schedRow: { alignItems: 'center' },
   no: { width: 32, height: 32, borderRadius: radius.pill, alignItems: 'center', justifyContent: 'center' },
   pill: { minHeight: 24, paddingHorizontal: space[2], borderRadius: radius.sm, justifyContent: 'center' },
+  payThumb: { width: space[8], height: space[8], borderRadius: radius.sm },
   payRow: { flexDirection: 'row', alignItems: 'center', gap: space[3], minHeight: 56, borderBottomWidth: StyleSheet.hairlineWidth },
   actions: { flexDirection: 'row', gap: space[3], padding: space[4], borderTopWidth: StyleSheet.hairlineWidth },
   paid: { flex: 1, minHeight: TOUCH, borderRadius: radius.md, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: space[2] },

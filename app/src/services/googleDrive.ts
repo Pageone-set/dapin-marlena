@@ -135,6 +135,48 @@ export async function downloadBackup(id: string): Promise<unknown> {
   return res.json();
 }
 
+// ---------- File biner (foto bukti pembayaran) ----------
+
+export type DriveFile = { id: string; name: string };
+
+/** Semua file di appDataFolder yang namanya diawali `prefix`. */
+export async function listFiles(prefix: string): Promise<DriveFile[]> {
+  const q = encodeURIComponent(`name contains '${prefix}' and trashed = false`);
+  const out: DriveFile[] = [];
+  let page: string | undefined;
+  do {
+    const res = await authed(
+      `${API}/files?spaces=appDataFolder&q=${q}&pageSize=1000&fields=nextPageToken,files(id,name)${page ? `&pageToken=${page}` : ''}`,
+    );
+    const json = (await res.json()) as { nextPageToken?: string; files: DriveFile[] };
+    out.push(...json.files.filter((f) => f.name.startsWith(prefix)));
+    page = json.nextPageToken;
+  } while (page);
+  return out;
+}
+
+/** Upload resumable: metadata dulu (agar bisa masuk appDataFolder), lalu isi file. */
+export async function uploadBinary(name: string, bytes: Uint8Array<ArrayBuffer>, mimeType: string): Promise<void> {
+  const start = await authed(`${UPLOAD}/files?uploadType=resumable`, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json; charset=UTF-8', 'X-Upload-Content-Type': mimeType },
+    body: JSON.stringify({ name, parents: ['appDataFolder'] }),
+  });
+  const session = start.headers.get('Location') ?? start.headers.get('location');
+  if (!session) throw new Error('Google Drive tidak memberi alamat upload.');
+  const res = await fetch(session, { method: 'PUT', headers: { 'Content-Type': mimeType }, body: bytes });
+  if (!res.ok) throw new Error(`Upload foto bukti gagal (${res.status}).`);
+}
+
+export async function downloadBinary(id: string): Promise<Uint8Array> {
+  const res = await authed(`${API}/files/${id}?alt=media`);
+  return new Uint8Array(await res.arrayBuffer());
+}
+
+export async function deleteFile(id: string): Promise<void> {
+  await authed(`${API}/files/${id}`, { method: 'DELETE' });
+}
+
 function humanize(e: unknown): Error {
   if (isErrorWithCode(e)) {
     switch (e.code) {

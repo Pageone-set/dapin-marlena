@@ -43,6 +43,15 @@ const config: ExpoConfig = {
     ],
     ['@react-native-google-signin/google-signin', { iosUrlScheme }],
     '@react-native-community/datetimepicker',
+    [
+      'expo-image-picker',
+      {
+        // Hanya galeri (screenshot bukti transfer); kamera dan mikrofon tidak dipakai.
+        photosPermission: 'Dapin Marlena membuka galeri untuk melampirkan bukti pembayaran.',
+        cameraPermission: false,
+        microphonePermission: false,
+      },
+    ],
     './plugins/withReleaseSigning',
   ],
   experiments: {
