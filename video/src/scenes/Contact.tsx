@@ -57,7 +57,7 @@ export const Contact = () => {
               fontSize: 42,
               fontWeight: 800,
               gap: 18,
-              scale: interpolate(f, [52, 58, 64], [1, 0.94, 1], clamp),
+              scale: interpolate(f, [70, 76, 82], [1, 0.94, 1], clamp),
             }}
           >
             <ChatIcon c={C.snow} /> Ingatkan
@@ -79,8 +79,8 @@ export const Contact = () => {
           lineHeight: 1.35,
           color: C.snow,
           boxShadow: "0 30px 80px rgba(0,0,0,0.45)",
-          opacity: interpolate(f, [64, 76], [0, 1], clamp),
-          translate: interpolate(f, [64, 80], ["0px 80px", "0px 0px"], { ...clamp, easing: EASE }),
+          opacity: interpolate(f, [82, 94], [0, 1], clamp),
+          translate: interpolate(f, [82, 98], ["0px 80px", "0px 0px"], { ...clamp, easing: EASE }),
         }}
       >
         Halo Rina, mengingatkan cicilan ke-3 sebesar Rp 300.000 jatuh tempo Jumat, 17 Jan. Terima kasih.

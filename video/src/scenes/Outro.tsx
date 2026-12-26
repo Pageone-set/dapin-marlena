@@ -1,5 +1,5 @@
 import { Easing, Img, Interactive, interpolate, staticFile, useCurrentFrame } from "remotion";
-import { Stage, Sub } from "../ui";
+import { Stage } from "../ui";
 import { C } from "../theme";
 
 export const Outro = () => {
@@ -72,9 +72,6 @@ export const Outro = () => {
       >
         Catat pinjaman. Tandai lunas.
       </Interactive.Div>
-      <Sub at={40} top={1240} size={44}>
-        pageone-set.github.io/dapin-marlena
-      </Sub>
     </Stage>
   );
 };

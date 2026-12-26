@@ -67,7 +67,7 @@ export const NewLoan = () => {
           </div>
           <div
             style={{
-              ...useRise(92, 30, 14),
+              ...useRise(132, 30, 14),
               borderRadius: 32,
               background: C.lavaSoft,
               padding: "30px 34px",
@@ -87,7 +87,7 @@ export const NewLoan = () => {
           </div>
           <div
             style={{
-              ...useRise(110, 30, 14),
+              ...useRise(158, 30, 14),
               marginTop: 40,
               height: 112,
               borderRadius: 56,
@@ -98,7 +98,7 @@ export const NewLoan = () => {
               justifyContent: "center",
               fontSize: 42,
               fontWeight: 800,
-              scale: interpolate(f, [124, 130, 136], [1, 0.95, 1], clamp),
+              scale: interpolate(f, [180, 186, 192], [1, 0.95, 1], clamp),
             }}
           >
             Simpan pinjaman
