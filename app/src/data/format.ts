@@ -1,4 +1,4 @@
-import type { InstallmentPlan, Interval, Loan, LoanStatus } from './types';
+import type { IdType, InstallmentPlan, Interval, Loan, LoanStatus } from './types';
 
 const MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'Mei', 'Jun', 'Jul', 'Agu', 'Sep', 'Okt', 'Nov', 'Des'];
 
@@ -215,4 +215,53 @@ export function relativeTime(iso: string): string {
   if (h < 24) return `${h} jam lalu`;
   const d = Math.round(h / 24);
   return `${d} hari lalu`;
+}
+
+// ---------- Kontak: telepon dan identitas ----------
+
+/** Hanya angka, dengan + di depan bila ada. */
+export function cleanPhone(input: string): string {
+  const t = input.trim();
+  return (t.startsWith('+') ? '+' : '') + t.replace(/\D/g, '');
+}
+
+export function phoneError(input: string): string | undefined {
+  const digits = input.replace(/\D/g, '');
+  if (!digits) return undefined;
+  if (digits.length < 8) return 'Nomor telepon minimal 8 angka';
+  if (digits.length > 15) return 'Nomor telepon maksimal 15 angka';
+  return undefined;
+}
+
+/** Nomor untuk wa.me: 0812… → 62812…, +62812… → 62812…. */
+export function waNumber(phone: string): string {
+  const c = cleanPhone(phone).replace(/^\+/, '');
+  return c.startsWith('0') ? `62${c.slice(1)}` : c;
+}
+
+/** Tampilan 0812-3456-7890 (kelompok 4 angka setelah awalan). */
+export function formatPhone(phone: string): string {
+  const c = cleanPhone(phone);
+  const plus = c.startsWith('+') ? '+' : '';
+  const d = c.replace(/^\+/, '');
+  if (d.length < 8) return c;
+  const head = d.slice(0, 4);
+  const rest = d.slice(4).match(/.{1,4}/g) ?? [];
+  return [plus + head, ...rest].join('-');
+}
+
+export const ID_LABEL: Record<IdType, string> = { ktp: 'KTP', sim: 'SIM', passport: 'Paspor', other: 'Lainnya' };
+
+export function idNumberError(type: IdType | undefined, value: string): string | undefined {
+  const v = value.trim();
+  if (!v) return undefined;
+  if (type === 'ktp' && !/^\d{16}$/.test(v.replace(/\s/g, ''))) return 'NIK KTP harus 16 angka';
+  if (v.length > 30) return 'Nomor identitas maksimal 30 karakter';
+  return undefined;
+}
+
+/** 3201234567890001 → 3201 2345 6789 0001 untuk dibaca. */
+export function formatIdNumber(value: string): string {
+  const v = value.replace(/\s/g, '');
+  return /^\d+$/.test(v) ? (v.match(/.{1,4}/g) ?? []).join(' ') : value.trim();
 }

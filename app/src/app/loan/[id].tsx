@@ -6,6 +6,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { AppText } from '../../components/AppText';
 import { Button } from '../../components/Button';
 import { Card } from '../../components/Card';
+import { ContactCard, openWhatsApp } from '../../components/ContactCard';
 import { PaymentSheet } from '../../components/PaymentSheet';
 import { ProofViewer } from '../../components/ProofViewer';
 import { AppBar, Screen } from '../../components/Screen';
@@ -26,7 +27,7 @@ import {
   totalDue,
 } from '../../data/format';
 import { pickProof, proofUri } from '../../data/proofs';
-import { useLoan, useStore } from '../../data/store';
+import { useContact, useLoan, useStore } from '../../data/store';
 import type { Payment } from '../../data/types';
 import { useAppTheme } from '../../theme/ThemeProvider';
 import { radius, shadow, space, TOUCH } from '../../theme/tokens';
@@ -40,6 +41,8 @@ export default function LoanDetail() {
   const [sheet, setSheet] = useState(false);
   const [menu, setMenu] = useState(false);
   const [viewing, setViewing] = useState<string | null>(null);
+  const [viewingId, setViewingId] = useState(false);
+  const contact = useContact(loan?.contactName);
 
   if (!loan) {
     return (
@@ -76,7 +79,9 @@ export default function LoanDetail() {
         ? `Halo ${loan.contactName}, sekadar mengingatkan pinjaman sebesar ${rupiah(left)}${due}. Terima kasih.`
         : `Halo ${loan.contactName}, saya catat sisa pinjaman saya ${rupiah(left)}${due}. Akan saya selesaikan, terima kasih.`;
     }
-    Share.share({ message: msg });
+    // Ada nomor: langsung ke WhatsApp nomor pertama. Tidak ada: lembar bagikan biasa.
+    if (contact?.phones[0]) openWhatsApp(contact.phones[0], msg);
+    else Share.share({ message: msg });
   };
 
   const confirmDelete = () => {
@@ -142,6 +147,8 @@ export default function LoanDetail() {
             {plan ? ` · cicilan ${paidInstallments(loan)}/${plan.count}` : ''}
           </AppText>
         </Card>
+
+        <ContactCard name={loan.contactName} info={contact} onViewId={() => setViewingId(true)} />
 
         <Card style={styles.kvCard}>
           <KV label="Tanggal pinjam" value={formatDate(loan.date)} />
@@ -251,7 +258,16 @@ export default function LoanDetail() {
       />
 
       <ProofViewer
-        payment={viewed}
+        image={viewingId ? contact?.idPhoto : null}
+        title="Dokumen identitas"
+        subtitle={loan.contactName}
+        onClose={() => setViewingId(false)}
+      />
+
+      <ProofViewer
+        image={viewed?.proof}
+        title="Bukti pembayaran"
+        subtitle={viewed ? `${rupiah(viewed.amount)} · ${formatDate(viewed.date)}` : undefined}
         onClose={() => setViewing(null)}
         onReplace={() => viewed && attachProof(viewed.id)}
         onRemove={() =>

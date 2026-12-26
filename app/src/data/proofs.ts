@@ -50,10 +50,11 @@ export function deleteProof(name: string | undefined) {
   if (f.exists) f.delete();
 }
 
-/** Semua nama file bukti yang dipakai database. */
+/** Semua nama file gambar yang dipakai database: bukti pembayaran dan foto identitas. */
 export function referencedProofs(db: Database): Set<string> {
   const s = new Set<string>();
   for (const l of db.loans) for (const p of l.payments) if (p.proof) s.add(p.proof);
+  for (const c of Object.values(db.contacts)) if (c.idPhoto) s.add(c.idPhoto);
   return s;
 }
 

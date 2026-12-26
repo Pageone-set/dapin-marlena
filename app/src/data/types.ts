@@ -45,6 +45,22 @@ export type Loan = {
   updatedAt: string;
 };
 
+/** Jenis dokumen identitas peminjam. */
+export type IdType = 'ktp' | 'sim' | 'passport' | 'other';
+
+/**
+ * Data kontak peminjam, dikunci dengan nama kontak (contactName yang di-trim).
+ * Satu orang bisa punya beberapa nomor telepon.
+ */
+export type ContactInfo = {
+  phones: string[];
+  idType?: IdType;
+  idNumber?: string;
+  /** Nama file foto dokumen identitas di folder `proofs/`; lihat data/proofs.ts. */
+  idPhoto?: string;
+  updatedAt: string;
+};
+
 export type Meta = {
   lastBackupAt?: string;
   lastBackupError?: string;
@@ -53,16 +69,21 @@ export type Meta = {
   onboarded?: boolean;
 };
 
+/**
+ * schema 2 menambah `contacts`. Backup schema 1 dimigrasi di parseDatabase.
+ */
 export type Database = {
-  schema: 1;
+  schema: 2;
   loans: Loan[];
+  contacts: Record<string, ContactInfo>;
   meta: Meta;
 };
 
 export type LoanStatus = 'running' | 'due' | 'late' | 'paid';
 
 export const emptyDatabase = (): Database => ({
-  schema: 1,
+  schema: 2,
   loans: [],
+  contacts: {},
   meta: { autoBackup: true },
 });

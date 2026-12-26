@@ -94,6 +94,15 @@ Grid **4 pt**: `space-1` 4 · `space-2` 8 · `space-3` 12 · `space-4` 16 · `sp
 150 ms (tekan, skala 0.97), 220 ms (sheet), easing standar. Angka tidak dianimasikan berjalan. "Kurangi gerakan" dari sistem dihormati.
 
 
+### Data kontak
+
+Satu peminjam bisa punya beberapa nomor telepon (maksimal 5) dan satu dokumen identitas. Data dikunci dengan nama kontak, jadi semua pinjaman atas nama yang sama memakai data yang sama.
+
+- **Nomor telepon**: `TextField` dengan ikon `phone`, keyboard telepon, validasi 8–15 angka. Tiap baris punya tombol hapus 48 dp; "Tambah nomor" (`primary-text`, ikon `plus`) di bawahnya.
+- **Dokumen identitas**: chip pil KTP / SIM / Paspor / Lainnya (aktif `inverse`), nomor dokumen (KTP: NIK 16 angka, ikon `id-card`), foto dari galeri dengan pola yang sama dengan bukti pembayaran.
+- **Form Catat pinjaman**: nomor telepon langsung di bawah nama; identitas di bagian lipat "Dokumen identitas (opsional)".
+- **Kartu Kontak di Detail**: nomor dengan tombol bulat Telepon (`phone`) dan WhatsApp (`message-circle`) di atas `surface-sunken`; identitas dengan thumbnail foto. Ingatkan membuka WhatsApp nomor pertama bila ada.
+
 ### Bukti pembayaran
 
 Pembayaran boleh punya satu foto bukti, biasanya screenshot transfer yang dikirim lewat WhatsApp.

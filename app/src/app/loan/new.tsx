@@ -1,11 +1,12 @@
 import { router, useLocalSearchParams } from 'expo-router';
-import { Minus, Plus, Users } from 'lucide-react-native';
+import { ChevronDown, ChevronUp, Minus, Plus, Users } from 'lucide-react-native';
 import { useEffect, useMemo, useState } from 'react';
 import { KeyboardAvoidingView, Platform, Pressable, ScrollView, StyleSheet, View } from 'react-native';
 import { AppText } from '../../components/AppText';
 import { Button } from '../../components/Button';
 import { DateField } from '../../components/DateField';
 import { AppBar, Screen } from '../../components/Screen';
+import { IdentityFields, PhoneFields } from '../../components/ContactFields';
 import { SegmentedControl } from '../../components/SegmentedControl';
 import { MoneyField, TextField } from '../../components/TextField';
 import {
@@ -22,6 +23,7 @@ import {
   todayISO,
 } from '../../data/format';
 import { useLoan, useStore } from '../../data/store';
+import { draftErrors, draftFrom, draftToInfo, mergeContact, type ContactDraft } from '../../data/contacts';
 import type { Direction, Interval } from '../../data/types';
 import { useAppTheme } from '../../theme/ThemeProvider';
 import { radius, space, TOUCH } from '../../theme/tokens';
@@ -37,7 +39,7 @@ const MARGINS = [
 export default function LoanForm() {
   const { id } = useLocalSearchParams<{ id?: string }>();
   const editing = useLoan(id);
-  const { db, addLoan, updateLoan } = useStore();
+  const { db, addLoan, updateLoan, saveContact } = useStore();
   const { colors } = useAppTheme();
 
   // Aplikasi hanya mencatat piutang; catatan lama tetap memakai arahnya sendiri.
@@ -54,6 +56,26 @@ export default function LoanForm() {
   const [installment, setInstallment] = useState(editing?.plan?.amount ?? 0);
   const [firstDue, setFirstDue] = useState(editing?.plan?.firstDue ?? addDays(todayISO(), 7));
   const [firstDueTouched, setFirstDueTouched] = useState(!!editing?.plan);
+
+  // Data kontak ikut nama: saat nama cocok dengan kontak tersimpan, draf diisi dari sana
+  // selama pengguna belum mengubah draf.
+  const savedContact = db.contacts[contactName.trim()];
+  const [contact, setContactDraft] = useState(() => draftFrom(savedContact));
+  const [contactTouched, setContactTouched] = useState(false);
+  /** Nama kontak tempat draf terakhir dimuat; beda nama berarti draf digabung, bukan menimpa. */
+  const [draftFor, setDraftFor] = useState(contactName.trim());
+  const [showId, setShowId] = useState(!!(savedContact?.idType || savedContact?.idNumber || savedContact?.idPhoto));
+  useEffect(() => {
+    if (contactTouched) return;
+    setContactDraft(draftFrom(savedContact));
+    setDraftFor(contactName.trim());
+    if (savedContact?.idType || savedContact?.idNumber || savedContact?.idPhoto) setShowId(true);
+  }, [savedContact, contactTouched]);
+  const editContact = (d: ContactDraft) => {
+    setContactTouched(true);
+    setContactDraft(d);
+  };
+  const contactErrors = draftErrors(contact);
 
   // Saran otomatis selama pengguna belum mengetik cicilan sendiri (margin != null).
   useEffect(() => {
@@ -98,7 +120,8 @@ export default function LoanForm() {
             : undefined,
     firstDue: mode === 'installment' && firstDue < date ? 'Cicilan pertama harus setelah tanggal pinjam' : undefined,
   };
-  const valid = !errors.contact && !errors.principal && !errors.due && !errors.installment && !errors.firstDue;
+  const valid =
+    !errors.contact && !errors.principal && !errors.due && !errors.installment && !errors.firstDue && !contactErrors.any;
 
   const save = () => {
     setSubmitted(true);
@@ -112,6 +135,13 @@ export default function LoanForm() {
       plan: mode === 'installment' ? { amount: installment, count, interval, firstDue } : undefined,
       note: note.trim() || undefined,
     };
+    const draftInfo = draftToInfo(contact);
+    // Draf diisi untuk nama lain lalu nama diganti ke kontak yang sudah ada: gabungkan, jangan timpa.
+    const info =
+      savedContact && draftFor !== input.contactName
+        ? mergeContact(savedContact, draftInfo)
+        : draftInfo;
+    if (info || savedContact) saveContact(input.contactName, info);
     if (editing) updateLoan(editing.id, input);
     else addLoan(input);
     router.back();
@@ -144,6 +174,26 @@ export default function LoanForm() {
               </View>
             )}
           </View>
+
+          <PhoneFields value={contact} onChange={editContact} errors={submitted ? contactErrors : undefined} />
+
+          <Pressable
+            accessibilityRole="button"
+            accessibilityState={{ expanded: showId }}
+            onPress={() => setShowId(!showId)}
+            style={[styles.between, { minHeight: TOUCH }]}
+          >
+            <AppText variant="bodyStrong">Dokumen identitas (opsional)</AppText>
+            {showId ? <ChevronUp size={20} color={colors.inkMuted} /> : <ChevronDown size={20} color={colors.inkMuted} />}
+          </Pressable>
+          {showId && (
+            <IdentityFields
+              value={contact}
+              onChange={editContact}
+              errors={submitted ? contactErrors : undefined}
+              savedPhoto={savedContact?.idPhoto}
+            />
+          )}
 
           <MoneyField
             label="Nominal"

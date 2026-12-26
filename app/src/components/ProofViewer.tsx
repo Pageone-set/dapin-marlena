@@ -1,39 +1,40 @@
 import { ImagePlus, Trash2, X } from 'lucide-react-native';
 import { Image, Modal, Pressable, StyleSheet, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import { formatDate, rupiah } from '../data/format';
 import { proofUri } from '../data/proofs';
-import type { Payment } from '../data/types';
 import { useAppTheme } from '../theme/ThemeProvider';
 import { space, TOUCH } from '../theme/tokens';
 import { AppText } from './AppText';
 import { Button } from './Button';
 
 type Props = {
-  payment: Payment | null;
+  /** Nama file gambar di folder proofs/; null = tertutup. */
+  image: string | null | undefined;
+  title: string;
+  subtitle?: string;
   onClose: () => void;
-  onReplace: () => void;
-  onRemove: () => void;
+  onReplace?: () => void;
+  onRemove?: () => void;
 };
 
-/** Layar penuh untuk melihat foto bukti pembayaran. */
-export function ProofViewer({ payment, onClose, onReplace, onRemove }: Props) {
+/** Layar penuh untuk melihat foto bukti pembayaran atau dokumen identitas. */
+export function ProofViewer({ image, title, subtitle, onClose, onReplace, onRemove }: Props) {
   const { colors } = useAppTheme();
   const insets = useSafeAreaInsets();
-  const proof = payment?.proof;
+  const proof = image;
   return (
     <Modal visible={!!proof} animationType="fade" onRequestClose={onClose} statusBarTranslucent>
       <View style={[styles.root, { backgroundColor: colors.surface, paddingTop: insets.top }]}>
         <View style={styles.head}>
           <View style={styles.flex}>
             <AppText variant="subtitle" accessibilityRole="header">
-              Bukti pembayaran
+              {title}
             </AppText>
-            {payment && (
+            {subtitle ? (
               <AppText variant="caption" color="inkMuted">
-                {rupiah(payment.amount)} · {formatDate(payment.date)}
+                {subtitle}
               </AppText>
-            )}
+            ) : null}
           </View>
           <Pressable accessibilityRole="button" accessibilityLabel="Tutup" onPress={onClose} style={styles.iconBtn}>
             <X size={24} color={colors.ink} />
@@ -44,13 +45,14 @@ export function ProofViewer({ payment, onClose, onReplace, onRemove }: Props) {
             source={{ uri: proofUri(proof) }}
             style={[styles.image, { backgroundColor: colors.surfaceSunken }]}
             resizeMode="contain"
-            accessibilityLabel="Foto bukti pembayaran"
+            accessibilityLabel={title}
             accessibilityIgnoresInvertColors
           />
         )}
         <View style={[styles.actions, { paddingBottom: space[4] + insets.bottom }]}>
-          <Button variant="secondary" icon={Trash2} label="Hapus bukti" onPress={onRemove} style={styles.flex} />
-          <Button variant="secondary" icon={ImagePlus} label="Ganti foto" onPress={onReplace} style={styles.flex} />
+          {onRemove && <Button variant="secondary" icon={Trash2} label="Hapus" onPress={onRemove} style={styles.flex} />}
+          {onReplace && <Button variant="secondary" icon={ImagePlus} label="Ganti foto" onPress={onReplace} style={styles.flex} />}
+          {!onRemove && !onReplace && <Button variant="secondary" label="Tutup" onPress={onClose} style={styles.flex} />}
         </View>
       </View>
     </Modal>

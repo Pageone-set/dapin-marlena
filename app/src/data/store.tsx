@@ -11,8 +11,8 @@ import {
   useState,
   type ReactNode,
 } from 'react';
-import { deleteProof } from './proofs';
-import { emptyDatabase, type Database, type Loan, type Meta, type Payment } from './types';
+import { deleteProof, pruneProofs } from './proofs';
+import { emptyDatabase, type ContactInfo, type Database, type Loan, type Meta, type Payment } from './types';
 
 const STORAGE_KEY = 'dapin:db:v1';
 
@@ -25,6 +25,7 @@ type Action =
   | { type: 'setPaymentProof'; loanId: string; paymentId: string; proof: string | undefined }
   | { type: 'settle'; loanId: string; settledAt: string | undefined }
   | { type: 'setMeta'; meta: Partial<Meta> }
+  | { type: 'setContact'; name: string; info: ContactInfo | undefined }
   | { type: 'replaceAll'; db: Database };
 
 const now = () => new Date().toISOString();
@@ -75,21 +76,33 @@ function reducer(db: Database, a: Action): Database {
       return { ...db, loans: touch(db.loans, a.loanId, (l) => ({ ...l, settledAt: a.settledAt })) };
     case 'setMeta':
       return { ...db, meta: { ...db.meta, ...a.meta } };
+    case 'setContact': {
+      const contacts = { ...db.contacts };
+      if (a.info) contacts[a.name] = a.info;
+      else delete contacts[a.name];
+      return { ...db, contacts };
+    }
   }
 }
 
-/** Validasi ringan untuk data dari backup sebelum menimpa data lokal. */
+/** Validasi ringan untuk data dari backup sebelum menimpa data lokal. Migrasi schema 1 → 2. */
 export function parseDatabase(raw: unknown): Database {
-  const d = raw as Partial<Database>;
-  if (!d || d.schema !== 1 || !Array.isArray(d.loans)) {
-    throw new Error('Format backup tidak dikenali.');
+  const d = raw as { schema?: number; loans?: unknown; contacts?: unknown; meta?: Partial<Meta> } | null;
+  if (!d || (d.schema !== 1 && d.schema !== 2) || !Array.isArray(d.loans)) {
+    throw new Error('Format backup tidak dikenali. Perbarui aplikasi lalu coba lagi.');
   }
-  for (const l of d.loans) {
+  const loans = d.loans as Loan[];
+  for (const l of loans) {
     if (typeof l.id !== 'string' || typeof l.principal !== 'number' || !Array.isArray(l.payments)) {
       throw new Error('Backup rusak: data pinjaman tidak lengkap.');
     }
   }
-  return { schema: 1, loans: d.loans, meta: { autoBackup: true, ...(d.meta ?? {}) } };
+  // schema 1 belum punya kontak.
+  const contacts = d.schema === 2 && d.contacts && typeof d.contacts === 'object' ? (d.contacts as Record<string, ContactInfo>) : {};
+  for (const c of Object.values(contacts)) {
+    if (!Array.isArray(c.phones)) throw new Error('Backup rusak: data kontak tidak lengkap.');
+  }
+  return { schema: 2, loans, contacts, meta: { autoBackup: true, ...(d.meta ?? {}) } };
 }
 
 function findPayment(db: Database, loanId: string, paymentId: string): Payment | undefined {
@@ -110,6 +123,8 @@ type Store = {
   setPaymentProof: (loanId: string, paymentId: string, proof: string | undefined) => void;
   setSettled: (loanId: string, settled: boolean) => void;
   setMeta: (meta: Partial<Meta>) => void;
+  /** Simpan data kontak (null = hapus). Foto identitas lama ikut dihapus bila diganti. */
+  saveContact: (name: string, info: Omit<ContactInfo, 'updatedAt'> | null) => void;
   replaceAll: (db: Database) => void;
 };
 
@@ -124,7 +139,11 @@ export function StoreProvider({ children }: { children: ReactNode }) {
   useEffect(() => {
     AsyncStorage.getItem(STORAGE_KEY)
       .then((s) => {
-        if (s) dispatch({ type: 'hydrate', db: parseDatabase(JSON.parse(s)) });
+        if (!s) return;
+        const loaded = parseDatabase(JSON.parse(s));
+        dispatch({ type: 'hydrate', db: loaded });
+        // Foto yang tertinggal (sheet atau form ditutup tanpa simpan) dibersihkan saat aplikasi dibuka.
+        pruneProofs(loaded);
       })
       .catch((e) => console.warn('Gagal memuat data lokal', e))
       .finally(() => setReady(true));
@@ -174,6 +193,12 @@ export function StoreProvider({ children }: { children: ReactNode }) {
       setSettled: (loanId, settled) =>
         dispatch({ type: 'settle', loanId, settledAt: settled ? now() : undefined }),
       setMeta: (meta) => dispatch({ type: 'setMeta', meta }),
+      saveContact: (name, info) => {
+        const key = name.trim();
+        const old = dbRef.current.contacts[key]?.idPhoto;
+        if (old && old !== info?.idPhoto) deleteProof(old);
+        dispatch({ type: 'setContact', name: key, info: info ? { ...info, updatedAt: now() } : undefined });
+      },
       replaceAll: (next) => dispatch({ type: 'replaceAll', db: next }),
     }),
     [ready, db, addLoan, updateLoan],
@@ -186,6 +211,11 @@ export function useStore(): Store {
   const s = useContext(StoreContext);
   if (!s) throw new Error('useStore harus di dalam <StoreProvider>');
   return s;
+}
+
+export function useContact(name: string | undefined): ContactInfo | undefined {
+  const { db } = useStore();
+  return name ? db.contacts[name.trim()] : undefined;
 }
 
 export function useLoan(id: string | undefined): Loan | undefined {

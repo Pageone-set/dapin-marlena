@@ -73,6 +73,7 @@ function Navigation({ fontsLoaded }: { fontsLoaded: boolean }) {
         <Stack.Screen name="loan/new" options={{ presentation: 'modal', animation: 'slide_from_bottom' }} />
         <Stack.Screen name="loan/[id]" />
         <Stack.Screen name="backup" />
+        <Stack.Screen name="contact/[name]" />
       </Stack>
     </ThemeProvider>
   );
