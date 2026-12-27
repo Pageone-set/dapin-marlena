@@ -8,9 +8,9 @@ Sumber kebenaran:
 
 | Hal | Sumber |
 |---|---|
-| Kebutuhan produk | Dokumen "PRD — Dapin Marlena" |
-| Urutan kerja dan fase | Dokumen "Implementation Plan — Dapin Marlena" |
-| Warna, tipografi, spacing, komponen, wireframe | `design/project/` (artifact "Dapin Marlena — Design System") |
+| Kebutuhan produk | `design/PRD.md` |
+| Urutan kerja dan fase | `design/IMPLEMENTATION-PLAN.md` |
+| Warna, tipografi, spacing, komponen, wireframe | `design/project/` |
 
 ## 1. Rekayasa
 
