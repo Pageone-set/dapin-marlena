@@ -4,7 +4,8 @@ Modal penuh. Aplikasi hanya mencatat piutang, jadi tidak ada pilihan arah. Nomin
 
 Catatan:
 
-- Mengetik nominal cicilan sendiri mematikan saran otomatis.
+- Jasa bebas 0–100%: ketik angka di kotak persen atau pakai −/+ (langkah 5%). Default 20%.
+- Mengetik nominal cicilan sendiri mematikan saran otomatis; kotak jasa lalu menampilkan persen hasil hitung.
 - Ringkasan gelap: total kembali, jasa (atau potongan), tanggal selesai.
 - Cicilan pertama default satu periode setelah tanggal pinjam, bisa diubah.
 - Simpan menempel di bawah.

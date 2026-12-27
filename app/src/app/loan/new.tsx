@@ -1,7 +1,7 @@
 import { router, useLocalSearchParams } from 'expo-router';
 import { ChevronDown, ChevronUp, Minus, Plus, Users } from 'lucide-react-native';
 import { useEffect, useMemo, useState } from 'react';
-import { KeyboardAvoidingView, Platform, Pressable, ScrollView, StyleSheet, View } from 'react-native';
+import { KeyboardAvoidingView, Platform, Pressable, ScrollView, StyleSheet, TextInput, View } from 'react-native';
 import { AppText } from '../../components/AppText';
 import { Button } from '../../components/Button';
 import { DateField } from '../../components/DateField';
@@ -14,10 +14,12 @@ import {
   addInterval,
   addMonths,
   DEFAULT_COUNT,
-  DEFAULT_MARGIN,
+  DEFAULT_FEE_PERCENT,
+  feePercentOf,
   formatDate,
   INTERVAL_LABEL,
   INTERVAL_UNIT,
+  MAX_FEE_PERCENT,
   rupiah,
   suggestInstallment,
   todayISO,
@@ -26,14 +28,11 @@ import { useLoan, useStore } from '../../data/store';
 import { draftErrors, draftFrom, draftToInfo, mergeContact, type ContactDraft } from '../../data/contacts';
 import type { Direction, Interval } from '../../data/types';
 import { useAppTheme } from '../../theme/ThemeProvider';
-import { radius, space, TOUCH } from '../../theme/tokens';
+import { radius, space, type, TOUCH } from '../../theme/tokens';
 
 type Mode = 'once' | 'installment';
-const MARGINS = [
-  { label: 'Tanpa jasa', v: 0 },
-  { label: 'Jasa 10%', v: 0.1 },
-  { label: 'Jasa 20%', v: 0.2 },
-];
+/** Langkah tombol −/+ jasa; angka lain bisa diketik langsung. */
+const FEE_STEP = 5;
 
 /** Catat pinjaman baru, atau edit bila ada ?id= */
 export default function LoanForm() {
@@ -52,7 +51,8 @@ export default function LoanForm() {
   const [mode, setMode] = useState<Mode>(editing ? (editing.plan ? 'installment' : 'once') : 'installment');
   const [interval, setPlanInterval] = useState<Interval>(editing?.plan?.interval ?? 'week');
   const [count, setCount] = useState(editing?.plan?.count ?? DEFAULT_COUNT);
-  const [margin, setMargin] = useState<number | null>(editing?.plan ? null : DEFAULT_MARGIN);
+  /** Persen jasa yang dipakai untuk menyarankan cicilan; null bila pengguna mengetik cicilan sendiri. */
+  const [margin, setMargin] = useState<number | null>(editing?.plan ? null : DEFAULT_FEE_PERCENT);
   const [installment, setInstallment] = useState(editing?.plan?.amount ?? 0);
   const [firstDue, setFirstDue] = useState(editing?.plan?.firstDue ?? addDays(todayISO(), 7));
   const [firstDueTouched, setFirstDueTouched] = useState(!!editing?.plan);
@@ -87,6 +87,9 @@ export default function LoanForm() {
 
   const planTotal = installment * count;
   const fee = planTotal - principal;
+  /** Persen yang tampil: pilihan pengguna, atau hasil hitung dari cicilan yang diketik sendiri. */
+  const feePercent = margin ?? Math.max(0, feePercentOf(planTotal, principal));
+  const setFeePercent = (n: number) => setMargin(Math.min(MAX_FEE_PERCENT, Math.max(0, n)));
   const lastDue = addInterval(firstDue, interval, count - 1);
   const [submitted, setSubmitted] = useState(false);
 
@@ -258,10 +261,43 @@ export default function LoanForm() {
                   tint={tint}
                   error={submitted ? errors.installment : undefined}
                 />
-                <View style={styles.chips}>
-                  {MARGINS.map((m) => (
-                    <Chip key={m.label} label={m.label} on={margin === m.v} onPress={() => setMargin(m.v)} />
-                  ))}
+              </View>
+
+              <View style={styles.between}>
+                <View style={styles.flex}>
+                  <AppText variant="caption" color="inkMuted">
+                    Jasa
+                  </AppText>
+                  <AppText variant="subtitle">{feePercent === 0 ? 'Tanpa jasa' : `${feePercent}% dari pokok`}</AppText>
+                </View>
+                <View style={styles.stepper}>
+                  <StepButton
+                    icon={Minus}
+                    label="Kurangi jasa"
+                    disabled={feePercent <= 0}
+                    onPress={() => setFeePercent(Math.ceil(feePercent / FEE_STEP) * FEE_STEP - FEE_STEP)}
+                  />
+                  <View style={[styles.percent, { borderColor: colors.lineStrong, backgroundColor: colors.surfaceRaised }]}>
+                    <TextInput
+                      accessibilityLabel="Persen jasa"
+                      keyboardType="number-pad"
+                      inputMode="numeric"
+                      maxLength={3}
+                      selectTextOnFocus
+                      value={String(feePercent)}
+                      onChangeText={(t) => setFeePercent(Number(t.replace(/\D/g, '')) || 0)}
+                      style={[type.amount, styles.percentInput, { color: colors.ink }]}
+                    />
+                    <AppText variant="bodyStrong" color="inkMuted">
+                      %
+                    </AppText>
+                  </View>
+                  <StepButton
+                    icon={Plus}
+                    label="Tambah jasa"
+                    disabled={feePercent >= MAX_FEE_PERCENT}
+                    onPress={() => setFeePercent(Math.floor(feePercent / FEE_STEP) * FEE_STEP + FEE_STEP)}
+                  />
                 </View>
               </View>
 
@@ -402,6 +438,17 @@ const styles = StyleSheet.create({
   stepper: { flexDirection: 'row', alignItems: 'center', gap: space[2] },
   step: { width: TOUCH, height: TOUCH, borderRadius: radius.pill, alignItems: 'center', justifyContent: 'center' },
   count: { minWidth: 28, textAlign: 'center' },
+  percent: {
+    minHeight: TOUCH,
+    minWidth: TOUCH + space[6],
+    borderWidth: 1,
+    borderRadius: radius.md,
+    paddingHorizontal: space[2],
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  percentInput: { minWidth: space[8], textAlign: 'right', paddingVertical: 0 },
   summary: { borderRadius: radius.md, padding: space[4], gap: space[2] },
   chips: { flexDirection: 'row', flexWrap: 'wrap', gap: space[2], marginTop: space[2] },
   chip: {

@@ -91,14 +91,24 @@ export function addInterval(iso: string, interval: Interval, n: number): string 
   return addMonths(iso, n);
 }
 
-/** Jasa/bunga default yang disarankan form: 20%, sesuai pola 500 rb → 150 rb × 4. */
-export const DEFAULT_MARGIN = 0.2;
+/** Jasa default yang disarankan form, dalam persen bulat: 20%, sesuai pola 500 rb → 150 rb × 4. */
+export const DEFAULT_FEE_PERCENT = 20;
+export const MAX_FEE_PERCENT = 100;
 export const DEFAULT_COUNT = 4;
 
-/** Saran cicilan: (pokok + jasa) / kali, dibulatkan ke atas ke ribuan. 500.000 → 150.000; 1.000.000 → 300.000. */
-export function suggestInstallment(principal: number, count = DEFAULT_COUNT, margin = DEFAULT_MARGIN): number {
+/**
+ * Saran cicilan: (pokok + jasa) / kali, dibulatkan ke atas ke ribuan. 500.000 → 150.000; 1.000.000 → 300.000.
+ * Dihitung dengan bilangan bulat supaya persen seperti 15% tidak meleset karena pembulatan float.
+ */
+export function suggestInstallment(principal: number, count = DEFAULT_COUNT, feePercent = DEFAULT_FEE_PERCENT): number {
   if (principal <= 0 || count <= 0) return 0;
-  return Math.ceil((principal * (1 + margin)) / count / 1000) * 1000;
+  const pct = Math.max(0, Math.round(feePercent));
+  return Math.ceil((principal * (100 + pct)) / (count * 100_000)) * 1000;
+}
+
+/** Persen jasa dari total dan pokok, dibulatkan; 0 bila pokok kosong. */
+export function feePercentOf(total: number, principal: number): number {
+  return principal > 0 ? Math.round(((total - principal) / principal) * 100) : 0;
 }
 
 export type InstallmentState = 'paid' | 'partial' | 'late' | 'due' | 'upcoming';
